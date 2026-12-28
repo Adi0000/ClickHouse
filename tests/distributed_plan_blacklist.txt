@@ -18,6 +18,7 @@
 02514_analyzer_drop_join_on
 02576_predicate_push_down_sorting_fix
 02835_join_step_explain
+02868_distinct_to_count_optimization
 03005_nullif_index_pruning
 03036_join_filter_push_down_equivalent_sets
 03095_window_functions_qualify
@@ -715,6 +716,7 @@
 05325_union_subquery_opt_out_query_cache_arms
 05331_query_result_cache_subquery_partial_read
 05507_lazy_materialization_for_join_totals_from_query_cache
+06193_query_cache_concurrent_subqueries
 06297_query_cache_view_overflow_modes
 
     The `ProfileEvents` or the logs of the initial query miss the work of the tasks: caches, reads, spills, sets, runtime filters, threads
@@ -921,6 +923,7 @@
 05317_filesystem_cache_efficiency_reader_executor
 05317_hypothetical_projection_scan_cut_short
 05317_local_read_throttler_filesystem_cache
+05325_normal_projection_rejected_keeps_parent_parts
 05325_query_plan_json_details_length_cap
 05326_aggregation_two_level_decision_query_memory
 05327_hash_join_serial_layout_declines
@@ -1229,6 +1232,7 @@
 01721_join_implicit_cast_long
 04327_subquery_duplicate_column_name_constant_default
 05059_joined_subquery_alias_required_only_on_ambiguity
+05315_lateral_join_duplicate_projection_names
 05473_joined_subquery_alias_sql_udf_apply
 05900_analyzer_local_hash_join_columns_with_changed_types
 06502_subquery_duplicate_column_name_bool
@@ -1496,7 +1500,6 @@
 03272_json_with_progress
 
     With `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, a correlated subquery in the `WITH TOTALS` row is not `NULL` with `group_by_use_nulls`, https://github.com/ClickHouse/ClickHouse/issues/141895
-04053_correlated_subquery_group_by_use_nulls
 05385_group_by_use_nulls_constant_condition_group_by_key
 
     A correlated subquery over a recursive CTE fails with `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, https://github.com/ClickHouse/ClickHouse/issues/138296
