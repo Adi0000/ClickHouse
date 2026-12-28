@@ -8,13 +8,20 @@ void InMemoryRemovalQueue::submitForRemoval(const StoredObjects & blobs)
     std::lock_guard guard(mutex);
     for (const auto & blob : blobs)
     {
-        if (index.contains(blob))
+        auto [it, inserted] = index.try_emplace(blob, next_slot);
+        if (!inserted)
             continue;
 
-        int64_t slot = next_slot;
+        try
+        {
+            queue.emplace(next_slot, blob);
+        }
+        catch (...)
+        {
+            index.erase(it);
+            throw;
+        }
         ++next_slot;
-        queue.emplace(slot, blob);
-        index.emplace(blob, slot);
     }
 }
 
