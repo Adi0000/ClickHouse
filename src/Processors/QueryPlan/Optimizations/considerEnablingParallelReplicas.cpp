@@ -673,38 +673,43 @@ FindSingleNodeReadByOccurrence makeSingleNodeReadFinder(QueryPlan::Node & single
 
 using ConditionsOfReads = UnorderedMapWithMemoryTracking<const ReadFromMergeTree *, UnorderedSetWithMemoryTracking<UInt128>>;
 
-/// Adds the hashes of the conjuncts of `predicate` to `conditions`, and of the conjuncts inside every `indexHint` it
-/// contains: index analysis reads the predicate of a hint, which is in the hint's own DAG, not among the children of its
-/// node, and which a build-independent hash leaves out (see `ActionsDAG::Node::updateHash`).
-void addConditionHashes(const ActionsDAG::Node & predicate, UnorderedSetWithMemoryTracking<UInt128> & conditions)
+/// The hash of a condition, as index analysis reads it: built like `ActionsDAG::Node::updateHash`, except that the node
+/// of an `indexHint` hashes its predicate too. That predicate is in the hint's own DAG, not among the children of its
+/// node, and a build-independent hash leaves it out (see `ActionsDAG::Node::updateHash`).
+UInt128 hashCondition(const ActionsDAG::Node & condition)
 {
-    const auto is_runtime_filter_id = [](const auto * node) { return node->is_runtime_filter_id; };
-    for (const auto * condition : ActionsDAG::extractConjunctionAtoms(&predicate))
-    {
-        if (anyReachableNode({condition}, is_runtime_filter_id))
-            continue;
-        SipHash hash;
-        /// With the values of large constants: each analysis folds a constant on its own, so the columns
-        /// holding them differ even when the values are equal. This runs only once the plan was chosen.
-        condition->updateHash(
-            hash,
-            /*build_independent=*/true,
-            /*input_header=*/nullptr,
-            /*with_variable_size_constant_values=*/true,
-            /*for_autopr_plan_matching=*/true);
-        conditions.insert(hash.get128());
+    std::unordered_map<const ActionsDAG::Node *, UInt128> hashes;
+    computeForNodes(
+        {&condition},
+        hashes,
+        [&](const ActionsDAG::Node * node)
+        {
+            SipHash hash;
+            /// With the values of large constants: each analysis folds a constant on its own, so the columns
+            /// holding them differ even when the values are equal. This runs only once the plan was chosen.
+            node->updateOwnHash(
+                hash,
+                /*build_independent=*/true,
+                /*input_header=*/nullptr,
+                /*with_variable_size_constant_values=*/true,
+                /*for_autopr_plan_matching=*/true);
+            hash.update(node->children.size());
+            for (const auto * child : node->children)
+                hash.update(hashes.at(child));
 
-        visitReachableNodes(
-            {condition},
-            [&](const ActionsDAG::Node * node)
+            if (node->type == ActionsDAG::ActionType::FUNCTION)
             {
-                if (node->type == ActionsDAG::ActionType::FUNCTION)
-                    if (const auto * index_hint = FunctionIndexHint::tryGet(node->function_base))
-                        for (const auto * hint_predicate : index_hint->getActions().getOutputs())
-                            addConditionHashes(*hint_predicate, conditions);
-                return VisitResult::Continue;
-            });
-    }
+                if (const auto * index_hint = FunctionIndexHint::tryGet(node->function_base))
+                {
+                    const auto & hint_predicates = index_hint->getActions().getOutputs();
+                    hash.update(hint_predicates.size());
+                    for (const auto * hint_predicate : hint_predicates)
+                        hash.update(hashCondition(*hint_predicate));
+                }
+            }
+            return hash.get128();
+        });
+    return hashes.at(&condition);
 }
 
 /// For every read under `root`, the hashes of the conditions its plan filters it by: the row policy, `PREWHERE` and
@@ -740,8 +745,11 @@ ConditionsOfReads collectConditionsOfReads(QueryPlan::Node & root)
             if (!filter)
                 return;
 
+            const auto is_runtime_filter_id = [](const auto * node) { return node->is_runtime_filter_id; };
             for (const auto * output : filter->getOutputs())
-                addConditionHashes(*output, conditions);
+                for (const auto * condition : ActionsDAG::extractConjunctionAtoms(output))
+                    if (!anyReachableNode({condition}, is_runtime_filter_id))
+                        conditions.insert(hashCondition(*condition));
         });
     return conditions_of_reads;
 }
