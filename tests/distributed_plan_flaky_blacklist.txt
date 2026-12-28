@@ -179,6 +179,7 @@
 02481_analyzer_optimize_aggregation_arithmetics
 02865_array_join_with_max_block_size
 03358_block_structure_match
+03448_analyzer_array_join_alias_in_join_using_bug
 04413_merge_sorting_queue_strategy_equal_keys
 04490_any_join_constant_condition_reorder
 05054_hash_join_gather
@@ -233,3 +234,6 @@
 
     With `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, a correlated subquery in the `WITH TOTALS` row is sometimes not `NULL` with `group_by_use_nulls`, https://github.com/ClickHouse/ClickHouse/issues/141895
 04053_correlated_subquery_group_by_use_nulls
+
+    A `UNION ALL` of shuffled branches hangs when the limit on the streams of the union chains two streams of one shuffle, https://github.com/ClickHouse/ClickHouse/issues/138965
+04541_object_storage_disk_fsync

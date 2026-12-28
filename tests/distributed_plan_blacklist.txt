@@ -1219,6 +1219,7 @@
 05331_top_k_through_join_merge_table_filter_access
 05453_insert_returning_merge_shared_snapshot
 06035_json_typed_path_redundant_type_hint_index
+06373_virtual_columns_filter_not_ready_set
 
     An `INTERPOLATE` of a sorting-prefix column is not rejected, https://github.com/ClickHouse/ClickHouse/issues/139461
 02730_with_fill_by_sorting_prefix
