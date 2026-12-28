@@ -14,6 +14,7 @@ SET max_threads = 4, max_threads_min_free_memory_per_thread = 0, max_block_size 
     query_plan_enable_optimizations = 1, query_plan_push_down_limit = 1, query_plan_aggregation_bucket_top_k = 1,
     enable_adaptive_aggregator = 1, adaptive_aggregator_combine_rows = 1,
     adaptive_aggregator_freeze_threshold = 1024, adaptive_aggregator_freeze_threshold_bytes = 0,
+    adaptive_aggregator_disable_thaw = 0, -- CI may inject 1, with which the cell `thaw` does not thaw
     enable_parallel_replicas = 0, automatic_parallel_replicas_mode = 0, serialize_query_plan = 0,
     exact_rows_before_limit = 0;
 
