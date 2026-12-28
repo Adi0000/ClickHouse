@@ -9,6 +9,7 @@
 01702_system_query_log
 01763_long_ttl_group_by
 01913_quantile_deterministic
+02126_dist_desc
 02306_part_types_profile_events
 02345_implicit_transaction
 02378_part_log_profile_events
@@ -31,6 +32,7 @@
 03251_insert_sparse_all_formats
 03338_http_compression_profile_events
 03469_json_read_subcolumns_combined_2_1_wide_merge_tree
+03615_unique_key_sst_reader_cache
 03707_parquet_metadata_cache
 03707_statistics_cache
 04045_reverse_order_virtual_row
@@ -51,6 +53,7 @@
 05210_ttl_delete_vertical_merge_replacing
 05211_ttl_delete_vertical_merge_collapsing
 05214_query_runner_access_checks
+05227_opentelemetry_trace_view_unreachable_and_duplicate_spans
 05228_opentelemetry_trace_view_inverted_finish
 05229_opentelemetry_trace_view_readonly
 05241_vector_search_quantize_codec_read_task_subcolumn
@@ -86,6 +89,7 @@
 06186_count_cache_header_detection_column_names
 06301_query_secrets_sharing_prefix_hidden_in_messages
 06302_query_secrets_collected_while_formatting
+06412_drop_zero_copy_load_outdated_parts_retryable_error
 
     The progress of a query misses whole worker tasks, so the client never shows the waited time, https://github.com/ClickHouse/ClickHouse/issues/138312
 05213_client_progress_scheduler_io_waited
@@ -191,6 +195,7 @@
     A read of the day's `system.processors_profile_log` or `system.query_log` can exceed the `max_rows_to_read` of the CI limits: the tasks log their processors and themselves too
 04401_filter_push_down_intersect_except
 05097_jit_int128_signedness
+05497_jit_multiif_decimal128_scale_lift_overflow
 05507_lazy_materialization_object_storage_parallel_readers
 05507_lazy_materialization_object_storage_parallel_readers_vortex
 
